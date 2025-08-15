@@ -1,0 +1,41 @@
+services:
+  stunting:
+    build: ./php
+    image: stunting-php:latest
+    container_name: stunting
+    hostname: "stunting"
+    volumes:
+      - ./src:/var/www/html
+      - ./php/www.conf:/usr/local/etc/php-fpm.d/www.conf
+    working_dir: /var/www/html
+    depends_on:
+      - db_stunting
+  db_stunting:
+    image: mariadb:10.11
+    container_name: db_stunting
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "13306:3306"
+    volumes:
+      - ./db/data:/var/lib/mysql
+      - ./db/my.cnf:/etc/mysql/conf.d:ro
+    environment:
+        MYSQL_USER: djambred
+        MYSQL_PASSWORD: p455w0rd1!.
+        MYSQL_ROOT_PASSWORD: p455w0rd
+        TZ: Asia/Jakarta
+        SERVICE_TAGS: dev
+        SERVICE_NAME: mysql
+  nginx_stunting:
+    build: ./nginx
+    image: nginx_stunting:latest
+    container_name: nginx_stunting
+    hostname: "nginx_stunting"
+    ports:
+      - "80:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - stunting
